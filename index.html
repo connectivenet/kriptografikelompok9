@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Kriptografi Asimetris (RSA + AES) &amp; Steganografi LSB</title>
+  <style>
+    :root {
+      --navy: #1b365d;
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #ef4444;
+      --error-text: #991b1b;
+      --info-bg: #eff6ff;
+      --info-border: #3b82f6;
+      --info-text: #1e40af;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1b365d 0%, #2563eb 100%);
+      color: #fff;
+      padding: 24px 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
+    }
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      letter-spacing: -0.01em;
+    }
+    header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.94rem;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 22px auto 48px;
+      padding: 0 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 190px;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 0.96rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      border-color: var(--blue);
+      color: var(--navy);
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+      box-shadow: 0 4px 12px rgba(27, 54, 93, 0.22);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .panel.active { display: block; }
+
+    h2 {
+      margin: 0 0 8px;
+      color: var(--navy);
+      font-size: 1.25rem;
+    }
+    h3 {
+      margin: 18px 0 8px;
+      color: var(--navy);
+      font-size: 1.02rem;
+    }
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 740px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .field { margin-bottom: 16px; }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    input[type="file"] {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    input[type="file"]:hover {
+      border-color: var(--blue);
+      background: #eff6ff;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.82rem;
+      resize: vertical;
+      background: #f8fafc;
+      color: var(--text);
+    }
+    textarea:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--blue);
+      background: #fff;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    button.btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+    button.btn:active { transform: translateY(1px); }
+    button.btn-primary { background: var(--blue); color: #fff; }
+    button.btn-primary:hover { background: var(--blue-hover); }
+    button.btn-navy { background: var(--navy); color: #fff; }
+    button.btn-navy:hover { background: #132847; }
+    button.btn-outline {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+    button.btn-outline:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: #f8fafc;
+    }
+    button.btn-success { background: #059669; color: #fff; }
+    button.btn-success:hover { background: #047857; }
+    button.btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border-left: 4px solid;
+      font-size: 0.9rem;
+      margin: 14px 0;
+    }
+    .alert-info { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
+    .alert-success { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+    .alert-error { background: var(--error-bg); border-color: var(--error-border); color: var(--error-text); }
+    .alert-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+
+    .stego-box {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0 18px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .checkbox-row input { width: 18px; height: 18px; cursor: pointer; }
+
+    .result-box {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .meta-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px;
+    }
+    .chip {
+      background: #e2e8f0;
+      color: var(--navy);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .chip-green { background: #d1fae5; color: #065f46; }
+    .chip-blue { background: #dbeafe; color: #1e40af; }
+
+    /* Step-by-Step Math & Process Inspector */
+    .trace-box {
+      margin-top: 18px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .trace-header {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .trace-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .step-card {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 11px 14px;
+      background: #f8fafc;
+    }
+    .step-card.step-ok { border-left-color: #10b981; }
+    .step-card.step-stego { border-left-color: #8b5cf6; }
+    .step-title {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .step-time {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .step-desc {
+      font-size: 0.86rem;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .formula-box {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #1e3a8a;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.81rem;
+      padding: 7px 10px;
+      border-radius: 6px;
+      margin: 6px 0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .kv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-top: 6px;
+    }
+    .kv-table td {
+      padding: 4px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    .kv-table td:first-child {
+      width: 210px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .kv-table td:last-child {
+      font-family: Consolas, "Courier New", monospace;
+      color: #0f172a;
+      word-break: break-all;
+    }
+
+    .hexdump {
+      background: var(--code-bg);
+      color: var(--code-text);
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.78rem;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.45;
+      margin: 8px 0 0;
+    }
+
+    .img-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 14px 0;
+    }
+    @media (max-width: 640px) {
+      .img-compare { grid-template-columns: 1fr; }
+    }
+    .img-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .img-card img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+    .img-card .cap {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .hidden { display: none !important; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>Demo Kriptografi Asimetris &amp; Steganografi LSB (Zero-Metadata Binary)</h1>
+      <p>Hybrid Encryption (<strong>RSA-OAEP 2048-bit + AES-256-GCM</strong>) dengan <strong>nama file ikut terenkripsi</strong>, output <strong>Raw Binary</strong> (aman di Wireshark &amp; Notepad), serta <strong>Log Proses &amp; Perhitungan Real-Time</strong>.</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="secureWarning" class="alert alert-warn hidden">
+      <strong>Perhatian:</strong> Browser memblokir <code>Web Crypto API</code> pada protokol <code>file://</code>.
+      Jalankan <code>Buka_Demo_Localhost.bat</code> di folder yang sama agar terbuka di <code>http://127.0.0.1:8765</code>.
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-keys">1. Buat Kunci (RSA)</button>
+      <button class="tab-btn" data-tab="tab-encrypt">2. Enkripsi File (.txt)</button>
+      <button class="tab-btn" data-tab="tab-decrypt">3. Dekripsi (Private Key)</button>
+    </div>
+
+    <!-- ==================== TAB 1: KEY GENERATION ==================== -->
+    <section id="tab-keys" class="panel active">
+      <h2>Tahap 1 — Buat Pasangan Kunci Asimetris (RSA-2048)</h2>
+      <p class="subtitle">
+        Penerima membuat 2 kunci yang berpasangan secara matematis: <strong>Public Key (n, e)</strong> untuk mengunci dan <strong>Private Key (n, d)</strong> untuk membuka.
+      </p>
+
+      <div class="btn-row" style="margin-bottom: 16px;">
+        <button id="btnGenerateKeys" class="btn btn-primary">Generate Pasangan Kunci RSA-2048</button>
+      </div>
+
+      <div id="keyStatus" class="hidden"></div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="genPublicKey">Public Key (Bagikan ke Pengirim)</label>
+          <textarea id="genPublicKey" readonly placeholder="Klik tombol Generate di atas..."></textarea>
+          <div class="btn-row">
+            <button id="btnDlPub" class="btn btn-outline btn-sm" disabled>Download public_key.pem</button>
+            <button id="btnCopyPub" class="btn btn-outline btn-sm" disabled>Salin</button>
+            <button id="btnUsePub" class="btn btn-navy btn-sm" disabled>Pakai di Tab Enkripsi &rarr;</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="genPrivateKey">Private Key (Rahasia — Hanya Pemilik)</label>
+          <textarea id="genPrivateKey" readonly placeholder="Klik tombol Generate di atas..."></textarea>
+          <div class="btn-row">
+            <button id="btnDlPriv" class="btn btn-outline btn-sm" disabled>Download private_key.pem</button>
+            <button id="btnCopyPriv" class="btn btn-outline btn-sm" disabled>Salin</button>
+            <button id="btnUsePriv" class="btn btn-navy btn-sm" disabled>Pakai di Tab Dekripsi &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Math Inspector for Keygen -->
+      <div id="keyTraceBox" class="trace-box hidden">
+        <div class="trace-header">
+          <span>Inspeksi Matematis Parameter Kunci RSA-2048</span>
+          <span id="keyTraceBadge" style="font-weight:400; font-size:0.8rem; opacity:0.85;"></span>
+        </div>
+        <div id="keyTraceBody" class="trace-body"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: ENCRYPT ==================== -->
+    <section id="tab-encrypt" class="panel">
+      <h2>Tahap 2 — Enkripsi File Teks (.txt)</h2>
+      <p class="subtitle">
+        Upload file <code>.txt</code> dan masukkan <strong>Public Key penerima</strong>. Baik <strong>nama file maupun isi file</strong> akan dienkripsi bersama lalu dikemas menjadi <strong>Raw Binary</strong> tanpa header teks.
+      </p>
+
+      <div class="field">
+        <label for="encTxtFile">1. Upload File Teks (.txt)</label>
+        <input type="file" id="encTxtFile" accept=".txt,text/plain" />
+        <div class="btn-row">
+          <button id="btnLoadSampleTxt" class="btn btn-outline btn-sm">Atau Muat Contoh Teks Tanpa Upload</button>
+        </div>
+        <div id="encTxtInfo" class="hint">Belum ada file dipilih.</div>
+        <textarea id="encTxtPreview" class="hidden" readonly style="min-height: 90px; margin-top: 8px;"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="encPubFile">2. Public Key Penerima (Upload <code>.pem</code> atau Paste di Bawah)</label>
+        <input type="file" id="encPubFile" accept=".pem,.txt,.key" />
+        <textarea id="encPubText" style="min-height: 110px; margin-top: 8px;" placeholder="-----BEGIN PUBLIC KEY-----&#10;...&#10;-----END PUBLIC KEY-----"></textarea>
+      </div>
+
+      <div class="stego-box">
+        <label class="checkbox-row">
+          <input type="checkbox" id="chkStego" />
+          <span>(Opsional) Sembunyikan hasil enkripsi ke dalam gambar PNG (Steganografi LSB)</span>
+        </label>
+        <div id="stegoInputArea" class="hidden" style="margin-top: 12px;">
+          <label for="encCoverImg">Pilih Gambar Cover (PNG / JPG — output selalu PNG Lossless)</label>
+          <input type="file" id="encCoverImg" accept="image/png,image/jpeg,image/bmp" />
+          <div class="btn-row">
+            <button id="btnGenCoverImg" class="btn btn-outline btn-sm">Buat Gambar Cover Contoh Otomatis</button>
+          </div>
+          <div id="coverImgInfo" class="hint">Belum ada gambar cover dipilih.</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnEncrypt" class="btn btn-primary">Enkripsi File Sekarang</button>
+      </div>
+
+      <div id="encStatus" class="hidden"></div>
+
+      <div id="encResult" class="result-box hidden">
+        <label>Ringkasan Output &amp; Preview Hex Dump (Gaya Wireshark — Zero Plaintext!)</label>
+        <div id="encMeta" class="meta-chips"></div>
+        <div class="btn-row" style="margin-bottom: 12px;">
+          <button id="btnDownloadEnc" class="btn btn-success">Download File Terenkripsi</button>
+        </div>
+
+        <div class="hint">Preview 160 byte pertama isi file <code>.enc</code> (meski di-rename ke <code>.txt</code> atau dibuka di Wireshark, tidak ada nama file atau teks algoritma yang terbaca):</div>
+        <pre id="encHexDump" class="hexdump"></pre>
+
+        <div id="stegoCompare" class="img-compare hidden">
+          <div class="img-card">
+            <img id="imgOrigPreview" alt="Gambar Asli" />
+            <div class="cap">Gambar Asli (Cover)</div>
+          </div>
+          <div class="img-card">
+            <img id="imgStegoPreview" alt="Gambar Steganografi" />
+            <div class="cap">Gambar Hasil Steganografi (Berisi Raw Binary Terenkripsi)</div>
+          </div>
+        </div>
+
+        <!-- Step-by-Step Encryption Process & Calculations -->
+        <div id="encTraceBox" class="trace-box">
+          <div class="trace-header">
+            <span>Log Proses &amp; Perhitungan Enkripsi (Langkah demi Langkah)</span>
+            <span id="encTraceTotal" style="font-weight:400; font-size:0.8rem; opacity:0.85;"></span>
+          </div>
+          <div id="encTraceBody" class="trace-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DECRYPT ==================== -->
+    <section id="tab-decrypt" class="panel">
+      <h2>Tahap 3 — Dekripsi File dengan Private Key</h2>
+      <p class="subtitle">
+        Upload file hasil enkripsi (<code>.enc</code>, file <code>.txt</code> hasil rename dari <code>.enc</code>, atau gambar steganografi <code>.png</code>) lalu masukkan <strong>Private Key</strong> untuk memulihkan nama file dan isinya.
+      </p>
+
+      <div class="field">
+        <label for="decInputFile">1. Upload File Terenkripsi (<code>.enc</code> / hasil rename <code>.txt</code> / Gambar Stego <code>.png</code>)</label>
+        <input type="file" id="decInputFile" accept=".enc,.bin,.txt,.png,image/png" />
+        <div id="decFileInfo" class="hint">Otomatis mendeteksi apakah file berupa Raw Binary terenkripsi atau gambar <code>.png</code> steganografi.</div>
+      </div>
+
+      <div class="field">
+        <label for="decPrivFile">2. Private Key Anda (Upload <code>.pem</code> atau Paste di Bawah)</label>
+        <input type="file" id="decPrivFile" accept=".pem,.txt,.key" />
+        <textarea id="decPrivText" style="min-height: 110px; margin-top: 8px;" placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnDecrypt" class="btn btn-primary">Buka / Dekripsi File</button>
+      </div>
+
+      <div id="decStatus" class="hidden"></div>
+
+      <div id="decResult" class="result-box hidden">
+        <label>Isi Asli File Berhasil Dipulihkan:</label>
+        <div id="decMeta" class="meta-chips"></div>
+        <textarea id="decOutputText" readonly style="min-height: 150px; background: #ffffff;"></textarea>
+        <div class="btn-row">
+          <button id="btnDownloadDec" class="btn btn-success">Download File Asli (.txt)</button>
+        </div>
+      </div>
+
+      <!-- Step-by-Step Decryption Process & Calculations -->
+      <div id="decTraceBox" class="trace-box hidden">
+        <div class="trace-header">
+          <span>Log Proses &amp; Perhitungan Dekripsi (Langkah demi Langkah)</span>
+          <span id="decTraceTotal" style="font-weight:400; font-size:0.8rem; opacity:0.85;"></span>
+        </div>
+        <div id="decTraceBody" class="trace-body"></div>
+      </div>
+    </section>
+
+    <footer>
+      Semua proses kriptografi (RSA-OAEP 2048-bit, AES-256-GCM) &amp; Steganografi LSB berjalan 100% lokal di browser — tidak ada file yang dikirim ke internet.
+    </footer>
+  </div>
+
+  <canvas id="workCanvas" class="hidden"></canvas>
+
+  <script>
+    // =========================================================================
+    // 0. SECURE CONTEXT CHECK & HELPERS
+    // =========================================================================
+    const hasCrypto = Boolean(window.crypto && window.crypto.subtle);
+    if (!hasCrypto) {
+      document.getElementById("secureWarning").classList.remove("hidden");
+    }
+
+    const $ = (id) => document.getElementById(id);
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function switchTab(tabId) {
+      document.querySelector(`.tab-btn[data-tab="${tabId}"]`).click();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showAlert(elId, type, html) {
+      const el = $(elId);
+      el.className = `alert alert-${type}`;
+      el.innerHTML = html;
+      el.classList.remove("hidden");
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} byte`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB (${bytes} byte)`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function bytesToBase64(bytes) {
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToBytes(b64) {
+      const clean = b64.replace(/\s+/g, "");
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function base64UrlToBytes(b64url) {
+      let b64 = b64url.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      return base64ToBytes(b64);
+    }
+
+    function bytesToHex(bytes, maxShow = 16) {
+      const slice = bytes.subarray(0, Math.min(bytes.length, maxShow));
+      const hex = Array.from(slice).map((b) => b.toString(16).padStart(2, "0").toUpperCase()).join(" ");
+      return bytes.length > maxShow ? `${hex} ... (total ${bytes.length} byte)` : hex;
+    }
+
+    function makeHexDump(bytes, maxBytes = 160) {
+      const len = Math.min(bytes.length, maxBytes);
+      const lines = [];
+      for (let offset = 0; offset < len; offset += 16) {
+        const addr = offset.toString(16).padStart(4, "0");
+        let hexPart = "";
+        let asciiPart = "";
+        for (let i = 0; i < 16; i++) {
+          if (offset + i < len) {
+            const b = bytes[offset + i];
+            hexPart += b.toString(16).padStart(2, "0") + " ";
+            asciiPart += b >= 32 && b <= 126 ? String.fromCharCode(b) : ".";
+          } else {
+            hexPart += "   ";
+            asciiPart += " ";
+          }
+          if (i === 7) hexPart += " ";
+        }
+        lines.push(`${addr}  ${hexPart} |${asciiPart}|`);
+      }
+      if (bytes.length > maxBytes) {
+        lines.push(`... (+${bytes.length - maxBytes} byte biner acak lainnya tidak ditampilkan)`);
+      }
+      return lines.join("\n");
+    }
+
+    // Shannon Entropy (bits per byte, max 8.0)
+    function calcShannonEntropy(bytes) {
+      if (!bytes.length) return 0;
+      const counts = new Uint32Array(256);
+      for (let i = 0; i < bytes.length; i++) counts[bytes[i]]++;
+      let h = 0;
+      const n = bytes.length;
+      for (let i = 0; i < 256; i++) {
+        if (counts[i] > 0) {
+          const p = counts[i] / n;
+          h -= p * Math.log2(p);
+        }
+      }
+      return h;
+    }
+
+    function formatPem(base64, label) {
+      const lines = base64.match(/.{1,64}/g) || [];
+      return `-----BEGIN ${label}-----\n${lines.join("\n")}\n-----END ${label}-----`;
+    }
+
+    function parsePem(pemText) {
+      const stripped = pemText
+        .replace(/-----BEGIN [^-]+-----/g, "")
+        .replace(/-----END [^-]+-----/g, "")
+        .replace(/\s+/g, "");
+      if (!stripped) throw new Error("Format kunci PEM kosong atau tidak valid.");
+      return base64ToBytes(stripped);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderStepCard({ title, timeMs, desc, formula, rows, variant = "" }) {
+      const timeBadge = timeMs !== undefined ? `<span class="step-time">${timeMs.toFixed(2)} ms</span>` : "";
+      const formulaHtml = formula ? `<div class="formula-box">${escapeHtml(formula)}</div>` : "";
+      const rowsHtml = rows && rows.length
+        ? `<table class="kv-table">${rows
+            .map(([k, v]) => `<tr><td>${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`)
+            .join("")}</table>`
+        : "";
+      return `
+        <div class="step-card ${variant}">
+          <div class="step-title"><span>${escapeHtml(title)}</span>${timeBadge}</div>
+          ${desc ? `<div class="step-desc">${desc}</div>` : ""}
+          ${formulaHtml}
+          ${rowsHtml}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RAW BINARY ENVELOPE FORMAT (ZERO PLAINTEXT METADATA!)
+    // [0]       : 1 byte  -> Format Version (0x01)
+    // [1..12]   : 12 byte -> AES-GCM IV (96-bit random nonce)
+    // [13..14]  : 2 byte  -> Encrypted AES Key Length (uint16 BE, e.g. 256)
+    // [15..270] : 256 byte-> RSA-OAEP Encrypted AES-256 Key
+    // [271..end]: N byte  -> AES-256-GCM Ciphertext (encrypted [2B fnameLen + fname + content]) + 16B AuthTag
+    // =========================================================================
+    function packBinaryEnvelope(ivBytes, encKeyBytes, cipherBytes) {
+      const totalLen = 1 + 12 + 2 + encKeyBytes.length + cipherBytes.length;
+      const out = new Uint8Array(totalLen);
+      out[0] = 0x01; // version 1
+      out.set(ivBytes, 1);
+      const dv = new DataView(out.buffer);
+      dv.setUint16(13, encKeyBytes.length, false);
+      out.set(encKeyBytes, 15);
+      out.set(cipherBytes, 15 + encKeyBytes.length);
+      return out;
+    }
+
+    function unpackBinaryEnvelope(rawBytes) {
+      if (rawBytes.length < 1 + 12 + 2 + 128 + 16) {
+        throw new Error("Ukuran file terlalu kecil atau bukan file biner terenkripsi yang valid.");
+      }
+      const version = rawBytes[0];
+      if (version !== 0x01) {
+        throw new Error(`Versi format biner tidak dikenali (byte[0] = 0x${version.toString(16).padStart(2, "0")}). Pastikan file berasal dari enkripsi demo ini.`);
+      }
+      const iv = rawBytes.slice(1, 13);
+      const encKeyLen = new DataView(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength).getUint16(13, false);
+      if (encKeyLen < 128 || 15 + encKeyLen + 16 > rawBytes.length) {
+        throw new Error("Header panjang kunci RSA tidak valid atau file rusak.");
+      }
+      const encryptedKey = rawBytes.slice(15, 15 + encKeyLen);
+      const ciphertext = rawBytes.slice(15 + encKeyLen);
+      return { version, iv, encKeyLen, encryptedKey, ciphertext };
+    }
+
+    // Inner plaintext packing (filename + content encrypted together inside AES-GCM!)
+    // [0..1]    : uint16 BE filename byte length
+    // [2..2+L)  : UTF-8 filename bytes
+    // [2+L..end]: UTF-8 file content bytes
+    function packInnerPayload(filename, contentStr) {
+      const enc = new TextEncoder();
+      const nameBytes = enc.encode(filename);
+      const contentBytes = enc.encode(contentStr);
+      const buf = new Uint8Array(2 + nameBytes.length + contentBytes.length);
+      new DataView(buf.buffer).setUint16(0, nameBytes.length, false);
+      buf.set(nameBytes, 2);
+      buf.set(contentBytes, 2 + nameBytes.length);
+      return { buf, nameBytes, contentBytes };
+    }
+
+    function unpackInnerPayload(plainBytes) {
+      if (plainBytes.length < 2) throw new Error("Payload hasil dekripsi tidak valid.");
+      const nameLen = new DataView(plainBytes.buffer, plainBytes.byteOffset, plainBytes.byteLength).getUint16(0, false);
+      if (2 + nameLen > plainBytes.length) throw new Error("Struktur nama file terenkripsi tidak valid.");
+      const dec = new TextDecoder();
+      const filename = dec.decode(plainBytes.slice(2, 2 + nameLen));
+      const content = dec.decode(plainBytes.slice(2 + nameLen));
+      return { filename, content, nameLen, contentLen: plainBytes.length - 2 - nameLen };
+    }
+
+    // =========================================================================
+    // 1. TAB 1 — GENERATE RSA-2048 KEY PAIR + MATH INSPECTOR
+    // =========================================================================
+    let lastPubPem = "";
+    let lastPrivPem = "";
+
+    $("btnGenerateKeys").addEventListener("click", async () => {
+      if (!hasCrypto) {
+        showAlert("keyStatus", "error", "Web Crypto API tidak tersedia. Jalankan lewat <code>Buka_Demo_Localhost.bat</code>.");
+        return;
+      }
+      const btn = $("btnGenerateKeys");
+      btn.disabled = true;
+      btn.textContent = "Membuat kunci RSA-2048...";
+      try {
+        const t0 = performance.now();
+        const keyPair = await crypto.subtle.generateKey(
+          {
+            name: "RSA-OAEP",
+            modulusLength: 2048,
+            publicExponent: new Uint8Array([1, 0, 1]), // 65537
+            hash: "SHA-256",
+          },
+          true,
+          ["encrypt", "decrypt"]
+        );
+        const tKey = performance.now() - t0;
+
+        const spki = await crypto.subtle.exportKey("spki", keyPair.publicKey);
+        const pkcs8 = await crypto.subtle.exportKey("pkcs8", keyPair.privateKey);
+        const privJwk = await crypto.subtle.exportKey("jwk", keyPair.privateKey);
+
+        lastPubPem = formatPem(bytesToBase64(new Uint8Array(spki)), "PUBLIC KEY");
+        lastPrivPem = formatPem(bytesToBase64(new Uint8Array(pkcs8)), "PRIVATE KEY");
+
+        $("genPublicKey").value = lastPubPem;
+        $("genPrivateKey").value = lastPrivPem;
+
+        ["btnDlPub", "btnCopyPub", "btnUsePub", "btnDlPriv", "btnCopyPriv", "btnUsePriv"].forEach(
+          (id) => ($(id).disabled = false)
+        );
+
+        const nBytes = base64UrlToBytes(privJwk.n);
+        const dBytes = base64UrlToBytes(privJwk.d);
+        const pBytes = base64UrlToBytes(privJwk.p);
+        const qBytes = base64UrlToBytes(privJwk.q);
+
+        $("keyTraceBadge").textContent = `Total waktu: ${tKey.toFixed(1)} ms`;
+        $("keyTraceBody").innerHTML =
+          renderStepCard({
+            title: "1. Pemilihan 2 Bilangan Prima Acak (p dan q)",
+            timeMs: tKey,
+            desc: "Browser membangkitkan 2 bilangan prima rahasia berukuran masing-masing 1024-bit menggunakan CSPRNG, lalu mengalikannya menjadi modulus publik 2048-bit.",
+            formula: "n = p × q   (1024-bit × 1024-bit = 2048-bit)\nφ(n) = (p - 1) × (q - 1)",
+            rows: [
+              ["Bilangan Prima p (Rahasia)", `${pBytes.length * 8} bit — Hex: ${bytesToHex(pBytes, 12)}`],
+              ["Bilangan Prima q (Rahasia)", `${qBytes.length * 8} bit — Hex: ${bytesToHex(qBytes, 12)}`],
+              ["Modulus n = p × q (Publik)", `${nBytes.length * 8} bit (${nBytes.length} byte) — Hex: ${bytesToHex(nBytes, 14)}`],
+            ],
+          }) +
+          renderStepCard({
+            title: "2. Penentuan Eksponen Publik (e) & Eksponen Privat (d)",
+            desc: "Eksponen publik standar <code>e = 65537</code> (2^16 + 1), sedangkan eksponen privat <code>d</code> dihitung sebagai invers modular dari <code>e mod φ(n)</code>.",
+            formula: "e × d ≡ 1 (mod φ(n))\nEnkripsi : C = M^e mod n   (menggunakan Public Key: n, e)\nDekripsi : M = C^d mod n   (menggunakan Private Key: n, d)",
+            rows: [
+              ["Eksponen Publik (e)", "65537 (Hex: 01 00 01, biner: 10000000000000001)"],
+              ["Eksponen Privat (d)", `${dBytes.length * 8} bit — Hex: ${bytesToHex(dBytes, 14)}`],
+              ["Padding & Hash", "OAEP (Optimal Asymmetric Encryption Padding) + SHA-256"],
+              ["Batas Enkripsi RSA-2048 Murni", "256 - 2×32 - 2 = 190 byte (itulah sebabnya kita pakai Hybrid AES-256!)"],
+            ],
+            variant: "step-ok",
+          });
+
+        $("keyTraceBox").classList.remove("hidden");
+
+        showAlert(
+          "keyStatus",
+          "success",
+          `<strong>Berhasil!</strong> Pasangan kunci RSA-2048 selesai dibuat dalam ${Math.round(tKey)} ms. Lihat parameter matematis (<code>p, q, n, e, d</code>) pada kotak inspeksi di bawah.`
+        );
+      } catch (err) {
+        showAlert("keyStatus", "error", `Gagal membuat kunci: ${escapeHtml(err.message)}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Pasangan Kunci RSA-2048";
+      }
+    });
+
+    $("btnDlPub").addEventListener("click", () => {
+      downloadBlob(new Blob([lastPubPem], { type: "application/x-pem-file" }), "public_key.pem");
+    });
+    $("btnDlPriv").addEventListener("click", () => {
+      downloadBlob(new Blob([lastPrivPem], { type: "application/x-pem-file" }), "private_key.pem");
+    });
+    $("btnCopyPub").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(lastPubPem);
+      showAlert("keyStatus", "info", "Public Key berhasil disalin ke clipboard.");
+    });
+    $("btnCopyPriv").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(lastPrivPem);
+      showAlert("keyStatus", "info", "Private Key berhasil disalin ke clipboard.");
+    });
+    $("btnUsePub").addEventListener("click", () => {
+      $("encPubText").value = lastPubPem;
+      switchTab("tab-encrypt");
+    });
+    $("btnUsePriv").addEventListener("click", () => {
+      $("decPrivText").value = lastPrivPem;
+      switchTab("tab-decrypt");
+    });
+
+    // =========================================================================
+    // 2. TAB 2 — ENCRYPT .TXT (+ ZERO-METADATA BINARY + OPTIONAL PNG LSB STEGO)
+    // =========================================================================
+    let loadedTxtContent = "";
+    let loadedTxtFilename = "";
+    let loadedCoverImage = null;
+    let coverOrigDataUrl = "";
+    let encOutputBlob = null;
+    let encOutputFilename = "";
+
+    $("encTxtFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      loadedTxtFilename = file.name;
+      loadedTxtContent = await file.text();
+      $("encTxtInfo").textContent = `File dimuat: ${file.name} (${formatBytes(file.size)})`;
+      $("encTxtPreview").value = loadedTxtContent;
+      $("encTxtPreview").classList.remove("hidden");
+    });
+
+    $("btnLoadSampleTxt").addEventListener("click", () => {
+      loadedTxtFilename = "TESTENCRYPT.txt";
+      loadedTxtContent =
+        "LAPORAN RAHASIA - DEMO KRIPTOGRAFI ASIMETRIS\n" +
+        "============================================\n" +
+        "Tanggal : " + new Date().toLocaleDateString("id-ID") + "\n" +
+        "Pengirim: Alice\n\n" +
+        "Halo! Nama file dan isi teks ini ikut dienkripsi memakai AES-256-GCM + RSA-2048.\n" +
+        "Coba rename file .enc ke .txt atau buka di Wireshark -> tidak akan ada teks terbaca!";
+      $("encTxtInfo").textContent = `Contoh teks dimuat: ${loadedTxtFilename} (${formatBytes(new TextEncoder().encode(loadedTxtContent).length)})`;
+      $("encTxtPreview").value = loadedTxtContent;
+      $("encTxtPreview").classList.remove("hidden");
+    });
+
+    $("encPubFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      $("encPubText").value = await file.text();
+    });
+
+    $("chkStego").addEventListener("change", (e) => {
+      $("stegoInputArea").classList.toggle("hidden", !e.target.checked);
+    });
+
+    function loadImageFromUrl(url, labelText) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedCoverImage = img;
+          coverOrigDataUrl = url;
+          const capBytes = Math.floor((img.width * img.height * 3) / 8) - 8;
+          $("coverImgInfo").textContent =
+            `${labelText} — Resolusi ${img.width}×${img.height} px (Kapasitas maks LSB: ~${formatBytes(capBytes)})`;
+          resolve(img);
+        };
+        img.onerror = () => reject(new Error("Gagal memuat gambar."));
+        img.src = url;
+      });
+    }
+
+    $("encCoverImg").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => loadImageFromUrl(reader.result, file.name);
+      reader.readAsDataURL(file);
+    });
+
+    $("btnGenCoverImg").addEventListener("click", () => {
+      const c = $("workCanvas");
+      c.width = 640;
+      c.height = 400;
+      const ctx = c.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 640, 400);
+      grad.addColorStop(0, "#1e3a8a");
+      grad.addColorStop(0.5, "#2563eb");
+      grad.addColorStop(1, "#0ea5e9");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 640, 400);
+
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.beginPath(); ctx.arc(520, 90, 120, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(110, 340, 140, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px Segoe UI, Arial, sans-serif";
+      ctx.fillText("GAMBAR COVER CONTOH", 48, 185);
+      ctx.font = "16px Segoe UI, Arial, sans-serif";
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.fillText("Media pembawa Steganografi LSB (PNG Lossless)", 48, 220);
+      ctx.fillText("Secara visual terlihat biasa, namun menyimpan ciphertext biner.", 48, 248);
+
+      const url = c.toDataURL("image/png");
+      loadImageFromUrl(url, "cover_contoh.png");
+    });
+
+    // LSB Embed raw binary payload into PNG + compute exact MSE & PSNR metrics
+    function embedPayloadIntoPngBlob(img, payloadBytes) {
+      return new Promise((resolve, reject) => {
+        const c = $("workCanvas");
+        c.width = img.width;
+        c.height = img.height;
+        const ctx = c.getContext("2d", { willReadFrequently: true });
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0);
+
+        const imgData = ctx.getImageData(0, 0, c.width, c.height);
+        const data = imgData.data;
+
+        const totalPixels = c.width * c.height;
+        const totalRgbChannels = totalPixels * 3;
+        const maxBytes = Math.floor(totalRgbChannels / 8) - 8;
+        if (payloadBytes.length > maxBytes) {
+          reject(
+            new Error(
+              `Gambar terlalu kecil! Payload butuh ${formatBytes(payloadBytes.length)}, kapasitas gambar hanya ${formatBytes(maxBytes)}.`
+            )
+          );
+          return;
+        }
+
+        // Force opaque alpha = 255 before measuring & embedding
+        for (let i = 3; i < data.length; i += 4) data[i] = 255;
+
+        // Build packet: [4B magic 0x53,0x54,0x45,0x47] [4B payloadLen BE] [raw binary payload]
+        const packet = new Uint8Array(8 + payloadBytes.length);
+        packet[0] = 0x53;
+        packet[1] = 0x54;
+        packet[2] = 0x45;
+        packet[3] = 0x47;
+        new DataView(packet.buffer).setUint32(4, payloadBytes.length, false);
+        packet.set(payloadBytes, 8);
+
+        let bitIdx = 0;
+        let changedChannels = 0;
+        let sse = 0;
+        const totalBits = packet.length * 8;
+
+        for (let p = 0; p < data.length && bitIdx < totalBits; p += 4) {
+          for (let ch = 0; ch < 3 && bitIdx < totalBits; ch++) {
+            const bytePos = bitIdx >> 3;
+            const bitPos = 7 - (bitIdx & 7);
+            const bit = (packet[bytePos] >> bitPos) & 1;
+            const origVal = data[p + ch];
+            const newVal = (origVal & 0xfe) | bit;
+            if (newVal !== origVal) {
+              changedChannels++;
+              const diff = origVal - newVal;
+              sse += diff * diff;
+            }
+            data[p + ch] = newVal;
+            bitIdx++;
+          }
+        }
+
+        const mse = sse / totalRgbChannels;
+        const psnr = mse === 0 ? Infinity : 10 * Math.log10((255 * 255) / mse);
+
+        ctx.putImageData(imgData, 0, 0);
+        const stegoDataUrl = c.toDataURL("image/png");
+        c.toBlob((blob) => {
+          if (!blob) reject(new Error("Gagal mengekspor gambar PNG."));
+          else {
+            resolve({
+              blob,
+              dataUrl: stegoDataUrl,
+              stats: {
+                width: c.width,
+                height: c.height,
+                totalPixels,
+                totalRgbChannels,
+                maxBytes,
+                packetBytes: packet.length,
+                totalBits,
+                changedChannels,
+                mse,
+                psnr,
+                usedPct: (packet.length / (maxBytes + 8)) * 100,
+              },
+            });
+          }
+        }, "image/png");
+      });
+    }
+
+    function extractBinaryFromPngFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const c = $("workCanvas");
+            c.width = img.width;
+            c.height = img.height;
+            const ctx = c.getContext("2d", { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0);
+            const data = ctx.getImageData(0, 0, c.width, c.height).data;
+
+            function readBytes(startByte, numBytes) {
+              const out = new Uint8Array(numBytes);
+              const startBit = startByte * 8;
+              const endBit = (startByte + numBytes) * 8;
+              let bitIdx = 0;
+              for (let p = 0; p < data.length && bitIdx < endBit; p += 4) {
+                for (let ch = 0; ch < 3 && bitIdx < endBit; ch++) {
+                  if (bitIdx >= startBit) {
+                    const relBit = bitIdx - startBit;
+                    const bytePos = relBit >> 3;
+                    const bitPos = 7 - (relBit & 7);
+                    out[bytePos] |= (data[p + ch] & 1) << bitPos;
+                  }
+                  bitIdx++;
+                }
+              }
+              return out;
+            }
+
+            const header = readBytes(0, 8);
+            if (header[0] !== 0x53 || header[1] !== 0x54 || header[2] !== 0x45 || header[3] !== 0x47) {
+              reject(new Error("Gambar PNG ini tidak mengandung payload steganografi yang valid (atau telah mengalami kompresi)."));
+              return;
+            }
+            const len = new DataView(header.buffer).getUint32(4, false);
+            const maxBytes = Math.floor((c.width * c.height * 3) / 8) - 8;
+            if (len === 0 || len > maxBytes) {
+              reject(new Error("Panjang payload steganografi rusak atau tidak valid."));
+              return;
+            }
+            const payloadBytes = readBytes(8, len);
+            resolve({
+              payloadBytes,
+              width: c.width,
+              height: c.height,
+              extractedBits: (8 + len) * 8,
+            });
+          };
+          img.onerror = () => reject(new Error("Gagal membaca file gambar PNG."));
+          img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error("Gagal membuka file."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    $("btnEncrypt").addEventListener("click", async () => {
+      if (!hasCrypto) {
+        showAlert("encStatus", "error", "Web Crypto API tidak tersedia. Jalankan lewat <code>Buka_Demo_Localhost.bat</code>.");
+        return;
+      }
+      if (!loadedTxtContent) {
+        showAlert("encStatus", "error", "Silakan upload file <code>.txt</code> atau klik tombol muat contoh teks terlebih dahulu.");
+        return;
+      }
+      const pubPem = $("encPubText").value.trim();
+      if (!pubPem) {
+        showAlert("encStatus", "error", "Silakan masukkan atau upload <strong>Public Key penerima</strong>.");
+        return;
+      }
+      const useStego = $("chkStego").checked;
+      if (useStego && !loadedCoverImage) {
+        showAlert("encStatus", "error", "Mode Steganografi aktif — pilih gambar cover atau klik <strong>Buat Gambar Cover Contoh Otomatis</strong>.");
+        return;
+      }
+
+      try {
+        const tStart = performance.now();
+        const traceCards = [];
+
+        // STEP 1: Pack filename + file content into inner binary plaintext
+        const t1 = performance.now();
+        const { buf: innerPlainBytes, nameBytes, contentBytes } = packInnerPayload(loadedTxtFilename, loadedTxtContent);
+        const dt1 = performance.now() - t1;
+
+        traceCards.push(renderStepCard({
+          title: "Langkah 1 — Pembungkusan Nama File + Isi Teks (Anti-Metadata Leakage)",
+          timeMs: dt1,
+          desc: "Nama file digabung ke dalam plaintext <em>sebelum</em> enkripsi agar nama file asli ikut teracak dan tidak terbaca di Wireshark maupun Notepad.",
+          formula: `InnerPlaintext = [2B panjang_nama (${nameBytes.length})] || [Nama File (${nameBytes.length}B)] || [Isi .txt (${contentBytes.length}B)]\nTotal Plaintext = 2 + ${nameBytes.length} + ${contentBytes.length} = ${innerPlainBytes.length} byte`,
+          rows: [
+            ["Nama File Asli", `${loadedTxtFilename} (${nameBytes.length} byte UTF-8)`],
+            ["Ukuran Isi Teks", `${contentBytes.length} byte UTF-8`],
+            ["Total Plaintext Masuk AES", `${innerPlainBytes.length} byte (${innerPlainBytes.length * 8} bit)`],
+          ],
+        }));
+
+        // STEP 2: Import RSA Public Key + Generate Random AES-256 Key & 96-bit IV
+        const t2 = performance.now();
+        const pubDer = parsePem(pubPem);
+        const rsaPubKey = await crypto.subtle.importKey(
+          "spki",
+          pubDer,
+          { name: "RSA-OAEP", hash: "SHA-256" },
+          false,
+          ["encrypt"]
+        );
+        const aesKey = await crypto.subtle.generateKey(
+          { name: "AES-GCM", length: 256 },
+          true,
+          ["encrypt", "decrypt"]
+        );
+        const rawAesKeyBytes = new Uint8Array(await crypto.subtle.exportKey("raw", aesKey));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const dt2 = performance.now() - t2;
+
+        traceCards.push(renderStepCard({
+          title: "Langkah 2 — Bangkitkan Kunci Sesi Acak (AES-256) & IV (Nonce)",
+          timeMs: dt2,
+          desc: "Dibuat kunci simetris acak sekali pakai (<em>ephemeral session key</em>) untuk mengenkripsi isi file secara cepat, beserta IV acak 96-bit agar enkripsi file yang sama selalu menghasilkan ciphertext berbeda.",
+          rows: [
+            ["Kunci Sesi AES-256 (32 byte)", bytesToHex(rawAesKeyBytes, 16)],
+            ["IV / Nonce AES-GCM (12 byte)", bytesToHex(iv, 12)],
+          ],
+        }));
+
+        // STEP 3: Symmetric Encryption (AES-256-GCM)
+        const t3 = performance.now();
+        const cipherBuf = await crypto.subtle.encrypt(
+          { name: "AES-GCM", iv },
+          aesKey,
+          innerPlainBytes
+        );
+        const cipherBytes = new Uint8Array(cipherBuf);
+        const dt3 = performance.now() - t3;
+
+        traceCards.push(renderStepCard({
+          title: "Langkah 3 — Enkripsi Simetris (AES-256-GCM) pada Nama File + Isi",
+          timeMs: dt3,
+          desc: "AES-GCM melakukan enkripsi sekaligus menghitung <strong>Authentication Tag 128-bit (16 byte)</strong> untuk mendeteksi jika ada 1 bit pun yang diubah.",
+          formula: `Ciphertext || AuthTag = AES-256-GCM(Key=K_AES, IV=12B, Plaintext=${innerPlainBytes.length}B)\nUkuran Output AES = ${innerPlainBytes.length} byte (ciphertext) + 16 byte (GCM tag) = ${cipherBytes.length} byte`,
+          rows: [
+            ["Cuplikan Ciphertext (Hex)", bytesToHex(cipherBytes, 16)],
+            ["GCM Auth Tag (16B terakhir)", bytesToHex(cipherBytes.slice(cipherBytes.length - 16), 16)],
+          ],
+        }));
+
+        // STEP 4: Asymmetric Encryption of AES Session Key (RSA-OAEP 2048-bit)
+        const t4 = performance.now();
+        const encKeyBuf = await crypto.subtle.encrypt(
+          { name: "RSA-OAEP" },
+          rsaPubKey,
+          rawAesKeyBytes
+        );
+        const encKeyBytes = new Uint8Array(encKeyBuf);
+        const dt4 = performance.now() - t4;
+
+        traceCards.push(renderStepCard({
+          title: "Langkah 4 — Enkripsi Asimetris Kunci AES dengan Public Key (RSA-OAEP 2048)",
+          timeMs: dt4,
+          desc: "Hanya kunci AES 32-byte yang dienkripsi memakai Public Key penerima. Padding OAEP (SHA-256) memperluasnya ke blok 256-byte lalu dipangkatkan modulo <code>n</code>.",
+          formula: `C_key = OAEP_SHA256(K_AES [32B])^e mod n\nUkuran Output RSA-2048 = 2048 bit / 8 = ${encKeyBytes.length} byte`,
+          rows: [
+            ["Input (Kunci AES Mentah)", "32 byte (256 bit)"],
+            ["Output (RSA Encrypted Key)", `${encKeyBytes.length} byte (2048 bit)`],
+            ["Cuplikan C_key (Hex)", bytesToHex(encKeyBytes, 16)],
+          ],
+        }));
+
+        // STEP 5: Pack Raw Binary Envelope (No JSON, no plaintext headers!)
+        const t5 = performance.now();
+        const binaryPacket = packBinaryEnvelope(iv, encKeyBytes, cipherBytes);
+        const entropy = calcShannonEntropy(binaryPacket);
+        const dt5 = performance.now() - t5;
+
+        traceCards.push(renderStepCard({
+          title: "Langkah 5 — Pengemasan Raw Binary (.enc) Tanpa Metadata Plaintext",
+          timeMs: dt5,
+          desc: "Semua komponen digabung menjadi byte biner murni (tanpa JSON/teks). Jika di-rename ke <code>.txt</code> atau dibuka di Wireshark, yang terlihat hanya byte acak berentropi tinggi.",
+          formula: `Paket Biner = [1B Versi: 0x01] || [12B IV] || [2B LenKey: ${encKeyBytes.length}] || [${encKeyBytes.length}B C_key] || [${cipherBytes.length}B AES_Cipher+Tag]\nTotal Ukuran = 1 + 12 + 2 + ${encKeyBytes.length} + ${cipherBytes.length} = ${binaryPacket.length} byte`,
+          rows: [
+            ["Total Ukuran Biner", `${binaryPacket.length} byte (${binaryPacket.length * 8} bit)`],
+            ["Entropi Shannon", `${entropy.toFixed(4)} bit/byte (maks ideal acak sempurna = 8.0000)`],
+            ["Teks Terbaca (Filename/Alg)", "0 karakter (terenkripsi sepenuhnya)"],
+          ],
+          variant: "step-ok",
+        }));
+
+        // STEP 6 (Optional): LSB Steganography into PNG
+        const randomId = Array.from(crypto.getRandomValues(new Uint8Array(4)))
+          .map((b) => b.toString(16).padStart(2, "0")).join("");
+
+        if (useStego) {
+          const t6 = performance.now();
+          const stego = await embedPayloadIntoPngBlob(loadedCoverImage, binaryPacket);
+          const dt6 = performance.now() - t6;
+          const s = stego.stats;
+
+          encOutputBlob = stego.blob;
+          encOutputFilename = `image_${randomId}_stego.png`;
+          $("imgOrigPreview").src = coverOrigDataUrl;
+          $("imgStegoPreview").src = stego.dataUrl;
+          $("stegoCompare").classList.remove("hidden");
+          $("btnDownloadEnc").textContent = `Download Gambar Stego (${encOutputFilename})`;
+
+          traceCards.push(renderStepCard({
+            title: "Langkah 6 — Penyisipan Steganografi LSB pada Piksel PNG + Hitung MSE & PSNR",
+            timeMs: dt6,
+            desc: "Setiap bit dari paket biner (plus 8-byte header panjang) disisipkan ke <strong>bit paling akhir (LSB)</strong> kanal warna R, G, B (3 bit per piksel). Nilai warna berubah maksimal &plusmn;1 sehingga mustahil dibedakan mata manusia.",
+            formula: `Kapasitas Maks = floor((${s.width} × ${s.height} × 3) / 8) - 8 = ${s.maxBytes} byte\nBit Disisipkan = ${s.packetBytes} byte × 8 = ${s.totalBits} bit (${s.usedPct.toFixed(2)}% kapasitas)\nMSE  = Σ(Orig - Stego)² / (${s.width}×${s.height}×3) = ${s.changedChannels} / ${s.totalRgbChannels} = ${s.mse.toExponential(4)}\nPSNR = 10 × log10(255² / MSE) = ${s.psnr === Infinity ? "∞" : s.psnr.toFixed(2)} dB  (>40 dB = tak terlihat mata)`,
+            rows: [
+              ["Resolusi Cover PNG", `${s.width} × ${s.height} piksel (${s.totalRgbChannels.toLocaleString("id-ID")} kanal RGB)`],
+              ["Kanal RGB yang Berubah ±1", `${s.changedChannels.toLocaleString("id-ID")} dari ${s.totalBits.toLocaleString("id-ID")} kanal tersentuh (~${((s.changedChannels / s.totalBits) * 100).toFixed(1)}%)`],
+              ["Nilai MSE (Mean Squared Error)", s.mse.toFixed(6)],
+              ["Nilai PSNR (Kualitas Visual)", `${s.psnr === Infinity ? "∞" : s.psnr.toFixed(2)} dB (Sangat Baik / Tidak Terdeteksi Visual)`],
+            ],
+            variant: "step-stego",
+          }));
+        } else {
+          encOutputBlob = new Blob([binaryPacket], { type: "application/octet-stream" });
+          // Use generic encrypted filename so even the saved .enc filename doesn't leak the original name!
+          encOutputFilename = `encrypted_${randomId}.enc`;
+          $("stegoCompare").classList.add("hidden");
+          $("btnDownloadEnc").textContent = `Download File Terenkripsi (${encOutputFilename})`;
+        }
+
+        const totalMs = performance.now() - tStart;
+        $("encMeta").innerHTML = `
+          <span class="chip chip-blue">RSA-OAEP-2048 + AES-256-GCM</span>
+          <span class="chip chip-green">Filename Terenkripsi</span>
+          <span class="chip">Format: ${useStego ? "Stego PNG (LSB)" : "Raw Binary (.enc)"}</span>
+          <span class="chip">Entropi: ${entropy.toFixed(2)} bit/B</span>
+          <span class="chip">Output: ${formatBytes(encOutputBlob.size)}</span>
+          <span class="chip">Total: ${totalMs.toFixed(1)} ms</span>
+        `;
+        $("encHexDump").textContent = makeHexDump(binaryPacket, 160);
+        $("encTraceTotal").textContent = `Total waktu: ${totalMs.toFixed(2)} ms`;
+        $("encTraceBody").innerHTML = traceCards.join("");
+        $("encResult").classList.remove("hidden");
+
+        showAlert(
+          "encStatus",
+          "success",
+          useStego
+            ? `<strong>Enkripsi + Steganografi Berhasil!</strong> Nama file <code>${escapeHtml(loadedTxtFilename)}</code> &amp; isinya sudah dienkripsi menjadi Raw Binary lalu disembunyikan ke <code>${encOutputFilename}</code>.`
+            : `<strong>Enkripsi Berhasil!</strong> Nama file <code>${escapeHtml(loadedTxtFilename)}</code> &amp; isinya sudah dienkripsi menjadi Raw Binary <code>${encOutputFilename}</code>. Coba rename ke <code>.txt</code> atau buka di Wireshark — tidak ada lagi teks/nama file yang terbaca!`
+        );
+      } catch (err) {
+        showAlert("encStatus", "error", `Enkripsi gagal: ${escapeHtml(err.message)}`);
+      }
+    });
+
+    $("btnDownloadEnc").addEventListener("click", () => {
+      if (encOutputBlob) downloadBlob(encOutputBlob, encOutputFilename);
+    });
+
+    // =========================================================================
+    // 3. TAB 3 — DECRYPT (RAW BINARY OR STEGO PNG) + STEP-BY-STEP INSPECTOR
+    // =========================================================================
+    let decSelectedFile = null;
+    let decPlaintext = "";
+    let decOrigFilename = "hasil_dekripsi.txt";
+
+    $("decInputFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      decSelectedFile = file;
+      const isPng = file.type === "image/png" || /\.png$/i.test(file.name);
+      $("decFileInfo").textContent =
+        `File dipilih: ${file.name} (${formatBytes(file.size)}) — Terdeteksi sebagai: ${
+          isPng ? "Gambar PNG Steganografi" : "File Raw Binary Terenkripsi"
+        }`;
+    });
+
+    $("decPrivFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      $("decPrivText").value = await file.text();
+    });
+
+    $("btnDecrypt").addEventListener("click", async () => {
+      if (!hasCrypto) {
+        showAlert("decStatus", "error", "Web Crypto API tidak tersedia. Jalankan lewat <code>Buka_Demo_Localhost.bat</code>.");
+        return;
+      }
+      if (!decSelectedFile) {
+        showAlert("decStatus", "error", "Silakan upload file terenkripsi (<code>.enc</code> / hasil rename <code>.txt</code> / <code>.png</code>) terlebih dahulu.");
+        return;
+      }
+      const privPem = $("decPrivText").value.trim();
+      if (!privPem) {
+        showAlert("decStatus", "error", "Silakan masukkan atau upload <strong>Private Key</strong> Anda.");
+        return;
+      }
+
+      $("decResult").classList.add("hidden");
+      const traceCards = [];
+      const tStart = performance.now();
+
+      try {
+        // Auto-detect PNG by magic signature bytes (0x89 0x50 0x4E 0x47) — works even if renamed!
+        const t1 = performance.now();
+        const fileBuf = new Uint8Array(await decSelectedFile.arrayBuffer());
+        const isPngMagic =
+          fileBuf.length >= 8 &&
+          fileBuf[0] === 0x89 && fileBuf[1] === 0x50 && fileBuf[2] === 0x4E && fileBuf[3] === 0x47;
+
+        let rawBinary;
+        if (isPngMagic) {
+          const stegoRes = await extractBinaryFromPngFile(decSelectedFile);
+          rawBinary = stegoRes.payloadBytes;
+          const dt1 = performance.now() - t1;
+          traceCards.push(renderStepCard({
+            title: "Langkah 1 — Ekstraksi Bit LSB dari Gambar PNG",
+            timeMs: dt1,
+            desc: "Signature file terdeteksi sebagai PNG (<code>89 50 4E 47</code>). Sistem membaca bit LSB dari kanal R, G, B piksel hingga memperoleh kembali paket biner terenkripsi.",
+            formula: `Bit Diekstrak = (8B Header + ${rawBinary.length}B Payload) × 8 = ${stegoRes.extractedBits} bit`,
+            rows: [
+              ["Resolusi Gambar PNG", `${stegoRes.width} × ${stegoRes.height} piksel`],
+              ["Ukuran Payload Biner", `${rawBinary.length} byte`],
+            ],
+            variant: "step-stego",
+          }));
+        } else {
+          rawBinary = fileBuf;
+          const dt1 = performance.now() - t1;
+          traceCards.push(renderStepCard({
+            title: "Langkah 1 — Pembacaan File Raw Binary",
+            timeMs: dt1,
+            desc: "File dibaca sebagai raw binary (tetap berjalan walau ekstensi di-rename ke <code>.txt</code>).",
+            rows: [
+              ["Nama File Upload", decSelectedFile.name],
+              ["Total Ukuran Biner", `${rawBinary.length} byte`],
+              ["Cuplikan Awal (Hex)", bytesToHex(rawBinary, 16)],
+            ],
+          }));
+        }
+
+        // STEP 2: Parse binary offsets
+        const t2 = performance.now();
+        const env = unpackBinaryEnvelope(rawBinary);
+        const dt2 = performance.now() - t2;
+
+        traceCards.push(renderStepCard({
+          title: "Langkah 2 — Pemisahan Struktur Byte Biner (Unpacking)",
+          timeMs: dt2,
+          desc: "Memecah paket biner berdasarkan posisi offset byte tetap menjadi IV, Kunci AES terenkripsi RSA, dan Ciphertext AES-GCM.",
+          formula: `[Byte 0] Versi=0x01 | [Byte 1..12] IV (12B) | [Byte 13..14] LenKey=${env.encKeyLen} | [Byte 15..${14 + env.encKeyLen}] C_key (${env.encKeyLen}B) | [Sisa] Cipher+Tag (${env.ciphertext.length}B)`,
+          rows: [
+            ["IV (12 byte)", bytesToHex(env.iv, 12)],
+            ["RSA Encrypted Key (C_key)", `${env.encKeyLen} byte — Hex: ${bytesToHex(env.encryptedKey, 12)}`],
+            ["AES Ciphertext + Tag", `${env.ciphertext.length} byte (${env.ciphertext.length - 16}B data + 16B GCM Tag)`],
+          ],
+        }));
+
+        // STEP 3: Decrypt AES session key using Receiver's RSA Private Key
+        const t3 = performance.now();
+        const privDer = parsePem(privPem);
+        const rsaPrivKey = await crypto.subtle.importKey(
+          "pkcs8",
+          privDer,
+          { name: "RSA-OAEP", hash: "SHA-256" },
+          false,
+          ["decrypt"]
+        );
+
+        let rawAesKey;
+        try {
+          rawAesKey = await crypto.subtle.decrypt(
+            { name: "RSA-OAEP" },
+            rsaPrivKey,
+            env.encryptedKey
+          );
+        } catch {
+          throw new Error("Private Key TIDAK COCOK! Operasi (C_key)^d mod n gagal membuka padding OAEP — kunci ini bukan pasangan Public Key pengirim.");
+        }
+        const rawAesKeyBytes = new Uint8Array(rawAesKey);
+        const dt3 = performance.now() - t3;
+
+        traceCards.push(renderStepCard({
+          title: "Langkah 3 — Dekripsi Asimetris Kunci AES dengan Private Key (RSA-OAEP)",
+          timeMs: dt3,
+          desc: "Private Key berhasil memulihkan kunci sesi AES-256 asli sepanjang 32 byte (bandingkan Hex-nya dengan Langkah 2 saat Enkripsi — identik 100%!).",
+          formula: `OAEP_Unpad((C_key)^d mod n) = K_AES (32 byte / 256 bit)`,
+          rows: [
+            ["Kunci AES-256 Pulih (32B)", bytesToHex(rawAesKeyBytes, 16)],
+            ["Status Pasangan Kunci", "COCOK (Valid RSA-OAEP)"],
+          ],
+          variant: "step-ok",
+        }));
+
+        // STEP 4: Decrypt & Verify Integrity with AES-256-GCM
+        const t4 = performance.now();
+        const aesKey = await crypto.subtle.importKey(
+          "raw",
+          rawAesKey,
+          { name: "AES-GCM" },
+          false,
+          ["decrypt"]
+        );
+
+        let plainBuf;
+        try {
+          plainBuf = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: env.iv },
+            aesKey,
+            env.ciphertext
+          );
+        } catch {
+          throw new Error("Verifikasi Authentication Tag AES-GCM GAGAL! File telah dimodifikasi atau korup setelah dienkripsi.");
+        }
+        const plainBytes = new Uint8Array(plainBuf);
+        const unpacked = unpackInnerPayload(plainBytes);
+        const dt4 = performance.now() - t4;
+
+        decPlaintext = unpacked.content;
+        decOrigFilename = unpacked.filename || "hasil_dekripsi.txt";
+
+        traceCards.push(renderStepCard({
+          title: "Langkah 4 — Dekripsi AES-256-GCM, Verifikasi Integritas & Pemulihan Nama File",
+          timeMs: dt4,
+          desc: "Tag otentikasi 128-bit cocok (file dijamin utuh). Nama file asli dan isi teks berhasil dipisahkan kembali dari plaintext terdekripsi.",
+          formula: `InnerPlaintext (${plainBytes.length}B) = AES-256-GCM-Decrypt(K_AES, IV, Cipher+Tag)\n→ Nama File Asli (${unpacked.nameLen}B): "${decOrigFilename}"\n→ Isi File Asli (${unpacked.contentLen}B)`,
+          rows: [
+            ["Integritas AES-GCM (128-bit Tag)", "VALID (Tidak ada 1 bit pun yang berubah)"],
+            ["Nama File Asli Dipulihkan", decOrigFilename],
+            ["Ukuran Isi Asli", `${unpacked.contentLen} byte`],
+          ],
+          variant: "step-ok",
+        }));
+
+        const totalMs = performance.now() - tStart;
+        $("decMeta").innerHTML = `
+          <span class="chip chip-blue">Sumber: ${isPngMagic ? "Ekstrak Stego PNG" : "Raw Binary"}</span>
+          <span class="chip chip-green">Nama Asli Pulih: ${escapeHtml(decOrigFilename)}</span>
+          <span class="chip">Ukuran: ${formatBytes(unpacked.contentLen)}</span>
+          <span class="chip chip-green">Integritas AES-GCM: Valid</span>
+          <span class="chip">Total: ${totalMs.toFixed(1)} ms</span>
+        `;
+        $("decOutputText").value = decPlaintext;
+        $("decResult").classList.remove("hidden");
+
+        $("decTraceTotal").textContent = `Total waktu: ${totalMs.toFixed(2)} ms`;
+        $("decTraceBody").innerHTML = traceCards.join("");
+        $("decTraceBox").classList.remove("hidden");
+
+        showAlert(
+          "decStatus",
+          "success",
+          `<strong>Dekripsi Berhasil!</strong> Private Key cocok, integritas file terverifikasi, dan nama file asli <code>${escapeHtml(decOrigFilename)}</code> berhasil dipulihkan.`
+        );
+      } catch (err) {
+        const totalMs = performance.now() - tStart;
+        if (traceCards.length) {
+          $("decTraceTotal").textContent = `Berhenti pada ${totalMs.toFixed(2)} ms`;
+          $("decTraceBody").innerHTML = traceCards.join("");
+          $("decTraceBox").classList.remove("hidden");
+        }
+        showAlert("decStatus", "error", `<strong>Dekripsi Gagal:</strong> ${escapeHtml(err.message)}`);
+      }
+    });
+
+    $("btnDownloadDec").addEventListener("click", () => {
+      downloadBlob(new Blob([decPlaintext], { type: "text/plain;charset=utf-8" }), decOrigFilename);
+    });
+  </script>
+</body>
+</html>
